@@ -16,15 +16,22 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         web = new WebView(this);
+        web.setBackgroundColor(0xFF000000);
         web.getSettings().setJavaScriptEnabled(true);
         web.setWebViewClient(new WebViewClient() {
             @Override
             public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (!r.isForMainFrame()) return;
                 if (!triedStart) { triedStart = true; startServer(); }
-                v.loadData("<body style='background:#000;color:#fff;font-family:sans-serif;padding:20px'>"
-                        + "Запускаю BotBox в Termux…</body>", "text/html; charset=utf-8", "utf-8");
-                v.postDelayed(() -> v.loadUrl("http://127.0.0.1:8787"), 3000);
+                v.loadDataWithBaseURL(null,
+                    "<body style='background:#000;color:#fff;font-family:sans-serif;padding:24px'>"
+                  + "<h2>BotBox</h2><p>Сервер в Termux не отвечает. Пробую запустить…</p>"
+                  + "<p style='color:#888;font-size:14px'>Если не запускается: открой Termux и выполни<br>"
+                  + "<code>python ~/botbox/botbox.py</code><br><br>Проверь: Настройки → Приложения → BotBox → "
+                  + "Разрешения → «Запуск команд в Termux».</p>"
+                  + "<p style='color:#555;font-size:12px'>Ошибка: " + e.getDescription() + "</p></body>",
+                    "text/html", "utf-8", null);
+                v.postDelayed(() -> { triedStart = false; v.loadUrl("http://127.0.0.1:8787"); }, 5000);
             }
         });
         setContentView(web);
