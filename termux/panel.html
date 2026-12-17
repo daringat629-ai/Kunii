@@ -1,0 +1,32 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BotBox</title><style>
+body{background:#000;color:#fff;font-family:system-ui;margin:0;padding:16px}
+h2{font-weight:500;margin:20px 0 8px}.c{border:1px solid #333;border-radius:12px;padding:12px;margin:8px 0}
+button{background:#fff;color:#000;border:0;border-radius:8px;padding:8px 12px;margin:4px 4px 0 0}
+input{background:#111;color:#fff;border:1px solid #333;border-radius:8px;padding:8px;width:100%;box-sizing:border-box;margin:4px 0}
+pre{background:#0a0a0a;font-size:11px;white-space:pre-wrap;max-height:300px;overflow:auto;padding:8px}
+.on{color:#6f6}.off{color:#888}</style></head><body>
+<h1>BotBox</h1>
+<h2>Боты</h2><div id="bots"></div>
+<h2>Логи</h2><pre id="log">выбери бота</pre>
+<h2>Ключи</h2><div id="keys"></div>
+<div class="c"><input id="k" placeholder="ИМЯ_КЛЮЧА"><input id="v" type="password" placeholder="значение">
+<button onclick="addKey()">Сохранить</button></div>
+<script>
+let cur=null;
+const j=(u,b)=>fetch(u,b?{method:'POST',body:JSON.stringify(b)}:{}).then(r=>r.json());
+async function load(){
+ const bots=await j('/api/bots');
+ document.getElementById('bots').innerHTML=bots.map(b=>`<div class="c"><b>${b.name}</b>
+ <span class="${b.running?'on':'off'}">${b.running?'● работает':'○ стоит'}</span><br>
+ <button onclick="act('start','${b.name}')">Старт</button><button onclick="act('stop','${b.name}')">Стоп</button>
+ <button onclick="act('restart','${b.name}')">Рестарт</button><button onclick="cur='${b.name}';logs()">Логи</button></div>`).join('')||'нет ботов в ~/botbox/bots';
+ const keys=await j('/api/keys');
+ document.getElementById('keys').innerHTML=keys.map(k=>`<div class="c">${k} = ••••••</div>`).join('')||'ключей нет';
+}
+async function act(a,n){const r=await j('/api/'+a,{name:n});if(r.err)alert(r.err);load()}
+async function logs(){if(cur)document.getElementById('log').textContent=(await j('/api/logs/'+cur)).join('\n')}
+async function addKey(){const r=await j('/api/secret',{key:k.value.trim(),value:v.value});if(r.err)alert(r.err);v.value='';load()}
+load();setInterval(()=>{load();logs()},3000);
+</script></body></html>
